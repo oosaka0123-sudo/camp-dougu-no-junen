@@ -89,8 +89,11 @@ for (const [engineName, launcher] of engines) {
         }
       }
 
-      const ok = status < 400 && !!metrics.h1 && !overflow && errors.length === 0 && brokenImages.length === 0 && menuOk;
-      console.log(JSON.stringify({engine:engineName,label,path:path||'/',status,h1:metrics.h1,overflow,errors,brokenImages,menuOk,ok}));
+      const internal = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href]')].map(a=>a.href).filter(h=>h.startsWith(location.origin+'/')).map(h=>h.split('#')[0]))]);
+      const brokenLinks=[];
+      if(engineName==='chromium' && label==='390') for(const url of internal) { const response=await page.request.get(url); if(!response.ok()) brokenLinks.push(url); }
+      const ok = brokenLinks.length===0 && status < 400 && !!metrics.h1 && !overflow && errors.length === 0 && brokenImages.length === 0 && menuOk;
+      console.log(JSON.stringify({engine:engineName,label,path:path||'/',status,h1:metrics.h1,overflow,errors,brokenImages,brokenLinks,menuOk,ok}));
       if (!ok) failed = true;
       await page.close();
     }

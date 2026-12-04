@@ -1,5 +1,5 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';import SiteHeader from '../components/SiteHeader.astro';import SiteFooter from '../components/SiteFooter.astro';import OpeningSequence from '../components/OpeningSequence.astro';const base=import.meta.env.BASE_URL;
+import BaseLayout from '../layouts/BaseLayout.astro';import SiteHeader from '../components/SiteHeader.astro';import SiteFooter from '../components/SiteFooter.astro';import OpeningSequence from '../components/OpeningSequence.astro';import { verified } from '../data/longsellers';const base=import.meta.env.BASE_URL;
 const cats=[['01','FIRE / HEAT','火器・熱源','categories/#fire'],['02','SHELTER / SLEEP','幕体・寝具','categories/#shelter'],['03','KITCHEN / COOLER','調理・保冷','categories/#kitchen'],['04','FURNITURE','ファニチャー','categories/#furniture'],['05','TOOLS / HARDWARE','ツール・小物','categories/#tools']];
 ---
 <BaseLayout><OpeningSequence/><SiteHeader/><main id="main">
@@ -15,11 +15,7 @@ const cats=[['01','FIRE / HEAT','火器・熱源','categories/#fire'],['02','SHE
 </div></section>
 <section class="product-photo-band bone-section"><div class="shell">
   <div class="product-photo-grid">
-    <figure><img src="https://www.snowpeak.co.jp/takibidai/assets/images/prod_takibidai_used.avif" alt="Snow Peak 焚火台の公式写真" loading="lazy" referrerpolicy="no-referrer"/><figcaption>Snow Peak / 焚火台</figcaption></figure>
-    <figure><img src="https://soto.shinfuji.co.jp/wp-content/uploads/products/ST-311_01-1.jpg.pagespeed.ce.Q57Fw5eilc.jpg" alt="SOTO WindMaster SOD-311の公式商品写真" loading="lazy" referrerpolicy="no-referrer"/><figcaption>SOTO / WindMaster</figcaption></figure>
-    <figure><img src="https://www.coleman.co.jp/wp-content/uploads/2021/04/286A740J.jpg" alt="Coleman 286A ワンマントルランタンの公式商品写真" loading="lazy" referrerpolicy="no-referrer"/><figcaption>Coleman / 286A</figcaption></figure>
-    <figure><img src="https://helinox.com/cdn/shop/files/web_chair_one_black_2_440e0c93-9a3b-42a9-9051-cba3d271e6c5.jpg?v=1705614510&width=800" alt="Helinox Chair Oneの公式商品写真" loading="lazy" referrerpolicy="no-referrer"/><figcaption>Helinox / Chair One</figcaption></figure>
-    <figure><img src="https://webshop.montbell.jp/common/images/product/cut_c/cc_1122762_01_ltn.jpg" alt="mont-bell ムーンライト テント1の公式商品写真" loading="lazy" referrerpolicy="no-referrer"/><figcaption>mont-bell / Moonlight Tent</figcaption></figure>
+    {verified.map(p=><figure><a href={base+'longseller/'+p.slug+'/'}><img src={p.image} alt={p.imageAlt} loading="lazy" referrerpolicy="no-referrer"/><figcaption>{p.maker} / {p.name} →</figcaption></a></figure>)}
   </div>
 </div></section>
 <section class="home-visual-split"><figure class="hero-visual home-photo"><img src={`${base}photos/firepit-cooking.webp`} width="1800" height="1202" alt="焚き火料理をするキャンプサイトの実写イメージ" loading="lazy"/><figcaption>使用イメージ｜Photo: Blake Carpenter / Unsplash</figcaption></figure><div class="home-visual-copy" data-reveal><p class="kicker">GEAR CARTE / 001</p><h2 class="section-title">「おすすめ」の前に、<br/>カルテを作る。</h2><p>発売年、仕様変更、故障箇所、修理窓口、交換部品、相場。ひとつの道具を同じフォーマットで追い続けます。</p><div class="source-links"><a href={`${base}archive/`}>ARCHIVEを見る →</a></div></div></section>
