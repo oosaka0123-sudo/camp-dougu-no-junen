@@ -40,7 +40,7 @@ import { verified } from '../../data/longsellers';
     </ul>
   </div>
   <div data-reveal>
-    <figure class="longseller-thumb product-photo"><img src={p.image} alt={p.imageAlt} loading="lazy" referrerpolicy="no-referrer"/><figcaption>PRODUCT PHOTO / {p.photoSource}</figcaption></figure>
+    <figure class="longseller-thumb product-photo"><img src={p.image} alt={p.imageAlt} loading="lazy" width="800" height="600" data-product-photo data-fallback={base+'visuals/photo-unavailable.svg'} onerror="this.onerror=null;this.dataset.photoFallback='true';this.src=this.dataset.fallback;this.alt='商品写真を表示できません。メーカー公式資料をご確認ください';" referrerpolicy="no-referrer"/><figcaption>PRODUCT PHOTO / {p.photoSource}</figcaption></figure>
     <p class="kicker">WHY IT LASTS</p>
     <p>{p.note}</p>
     <div class="source-links"><a href={`${base}longseller/${p.slug}/`}>個別カルテを見る →</a>{p.links.map(([label,url])=><a href={url} rel="noreferrer">{label} ↗</a>)}</div>

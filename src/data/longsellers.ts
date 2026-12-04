@@ -10,22 +10,22 @@ export const verified = [
     photoSource:'Snow Peak公式',
     links:[
       ['製品・歴史','https://www.snowpeak.co.jp/products/ST-030R/'],
-      ['アフターサービス','https://ec.snowpeak.co.jp/guide/after-service/']
+      ['アフターサービス','https://www.snowpeak.co.jp/afterservice/']
     ]
   },
   {
     slug:'soto-windmaster', no:'02', category:'シングルバーナー', maker:'SOTO', name:'WindMaster 系譜',
     since:'2013以前', years:'13年以上', type:'世代継承',
-    evidence:'公式会社史で2013年にWindMasterの受賞実績を確認。SOD-310は生産終了案内済み。2026年4月17日発売のSOD-311GSへ系譜を継承。SOD-311単体は公式ページで秋発売予定と案内されており、発売済みとは断定しない。',
+    evidence:'公式会社史で2013年にWindMasterの受賞実績を確認。SOD-310は生産終了案内済み。2026年4月17日発売のSOD-311GSへ系譜を継承。2026年12月5日の公式ページでも単体SOD-311の発売日は未確定（秋発売予定表記のまま）。発売済みとは断定しない。',
     repair:'取扱説明書と仕様を公式公開。従来のSOD-460・SOD-461ゴトクは単品販売継続の案内あり。修理可否は型番ごとに要確認。',
     note:'同一型番固定ではなく、設計思想とアクセサリー互換を伴う「系譜」として十年定番判定。',
-    image:'https://soto.shinfuji.co.jp/wp-content/uploads/products/ST-311_01-1.jpg.pagespeed.ce.Q57Fw5eilc.jpg',
-    imageAlt:'SOTO WindMaster SOD-311の公式商品写真',
+    image:'https://soto.shinfuji.co.jp/wp-content/uploads/products/ST-311_01-1.jpg',
+    imageAlt:'SOTO WindMaster SOD-311の公式発表時の製品写真',
     photoSource:'SOTO公式',
     links:[
       ['会社史','https://shinfuji.co.jp/company/'],
       ['SOD-310','https://soto.shinfuji.co.jp/products/sod-310/'],
-      ['SOD-311（発売予定情報）','https://soto.shinfuji.co.jp/products/sod-311/'], ['SOD-311GS','https://soto.shinfuji.co.jp/products/sod-311gs/'], ['生産終了案内','https://soto.shinfuji.co.jp/news/soto-2026-discontinued/']
+      ['SOD-311（公式発表情報）','https://soto.shinfuji.co.jp/products/sod-311/'], ['SOD-311GS','https://soto.shinfuji.co.jp/products/sod-311gs/'], ['生産終了案内','https://soto.shinfuji.co.jp/news/soto-2026-discontinued/']
     ]
   },
   {

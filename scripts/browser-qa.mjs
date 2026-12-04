@@ -72,7 +72,7 @@ for (const [engineName, launcher] of engines) {
         iw: innerWidth,
         sw: document.documentElement.scrollWidth,
         h1: document.querySelector('h1')?.textContent?.trim() || '',
-        imgs: [...document.images].map(i => ({src:i.currentSrc || i.src, broken:!i.complete || i.naturalWidth === 0}))
+        imgs: [...document.images].map(i => ({src:i.currentSrc || i.src, broken:!i.complete || i.naturalWidth === 0 || i.dataset.photoFallback === 'true'}))
       }));
       const overflow = metrics.sw > metrics.iw + 1;
       const brokenImages = metrics.imgs.filter(x => x.broken);

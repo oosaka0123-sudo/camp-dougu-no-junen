@@ -15,7 +15,7 @@ const cats=[['01','FIRE / HEAT','火器・熱源','categories/#fire'],['02','SHE
 </div></section>
 <section class="product-photo-band bone-section"><div class="shell">
   <div class="product-photo-grid">
-    {verified.map(p=><figure><a href={base+'longseller/'+p.slug+'/'}><img src={p.image} alt={p.imageAlt} loading="lazy" referrerpolicy="no-referrer"/><figcaption>{p.maker} / {p.name} →</figcaption></a></figure>)}
+    {verified.map(p=><figure><a href={base+'longseller/'+p.slug+'/'}><img src={p.image} alt={p.imageAlt} loading="lazy" width="800" height="800" data-product-photo data-fallback={base+'visuals/photo-unavailable.svg'} onerror="this.onerror=null;this.dataset.photoFallback='true';this.src=this.dataset.fallback;this.alt='商品写真を表示できません。メーカー公式資料をご確認ください';" referrerpolicy="no-referrer"/><figcaption>{p.maker} / {p.name} →</figcaption></a></figure>)}
   </div>
 </div></section>
 <section class="home-visual-split"><figure class="hero-visual home-photo"><img src={`${base}photos/firepit-cooking.webp`} width="1800" height="1202" alt="焚き火料理をするキャンプサイトの実写イメージ" loading="lazy"/><figcaption>使用イメージ｜Photo: Blake Carpenter / Unsplash</figcaption></figure><div class="home-visual-copy" data-reveal><p class="kicker">GEAR CARTE / 001</p><h2 class="section-title">「おすすめ」の前に、<br/>カルテを作る。</h2><p>発売年、仕様変更、故障箇所、修理窓口、交換部品、相場。ひとつの道具を同じフォーマットで追い続けます。</p><div class="source-links"><a href={`${base}archive/`}>ARCHIVEを見る →</a></div></div></section>
