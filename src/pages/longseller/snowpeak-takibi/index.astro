@@ -28,7 +28,7 @@ const checks = [
     <div class="hero-meta"><span>LONGSELLER / 30Y</span><span>REPAIR / OPEN</span><span>VALUE / 未評価</span></div>
   </div>
   <figure data-reveal>
-    <div class="hero-visual photo-hero product-photo"><img src="https://www.snowpeak.co.jp/takibidai/assets/images/prod_takibidai_used.avif" alt="使い込まれたSnow Peak 焚火台の公式写真" fetchpriority="high" referrerpolicy="no-referrer"/></div>
+    <div class="hero-visual photo-hero product-photo"><img src="https://www.snowpeak.co.jp/takibidai/assets/images/prod_takibidai_used.avif" alt="使い込まれたSnow Peak 焚火台の公式写真" fetchpriority="high" width="800" height="600" data-product-photo data-fallback={base+'visuals/photo-unavailable.svg'} onerror="this.onerror=null;this.dataset.photoFallback='true';this.src=this.dataset.fallback;this.alt='商品写真を表示できません。メーカー公式資料をご確認ください';" referrerpolicy="no-referrer"/></div>
     <figcaption class="figure-caption"><span>PRODUCT PHOTO / Snow Peak公式</span><span>1996–2026 / 30 YEARS</span></figcaption>
   </figure>
 </div></section>
@@ -59,7 +59,7 @@ const checks = [
     <thead><tr><th scope="col">サイズ</th><th scope="col">型番</th><th scope="col">目安</th><th scope="col">税込価格</th><th scope="col">本体サイズ</th><th scope="col">重量</th></tr></thead>
     <tbody>{sizes.map(s=><tr><td><strong>{s.name}</strong></td><td>{s.code}</td><td>{s.people}</td><td>{s.price}</td><td>{s.size}</td><td>{s.weight}</td></tr>)}</tbody>
   </table></div>
-  <p class="micro" style="margin-top:16px">価格・仕様確認日 / 2026.09.29　公式ストア基準</p>
+  <p class="micro" style="margin-top:16px">仕様の記録 / 2026.09.29、税込価格を2026.12.05に公式ストアで再確認</p>
 </div></section>
 
 <section class="section-pad paper-section"><div class="shell editorial-two">
