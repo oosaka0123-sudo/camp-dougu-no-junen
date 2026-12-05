@@ -26,3 +26,9 @@ const base=import.meta.env.BASE_URL;
 <section class="section-pad bone-section"><div class="shell editorial-two"><h2 class="section-title">中古で選ぶなら。</h2><div><p>{d.market}</p><p>実取引のサンプルが未収集のため、残価率は未評価。掲載価格を成約価格として扱いません。</p><div class="source-links"><a href={base+'value/'}>残価の評価基準 →</a></div></div></div></section>
 <section class="section-pad paper-section"><div class="shell"><p class="kicker">SOURCE / OFFICIAL</p><h2 class="section-title">メーカーの資料で確かめる。</h2><p>本記事は公開資料の調査と購入時の確認観点をまとめたものです。編集部による長期実機試験ではありません。</p><div class="source-links">{[...p.links,...d.extra].map(([label,url])=><a href={url} rel="noreferrer">{label} ↗</a>)}</div><div class="source-links"><a href={base+'archive/'}>全カルテを見る →</a></div></div></section>
 </main><SiteFooter/></BaseLayout>
+
+<style>
+  .article-hero h1 {
+    overflow-wrap: anywhere;
+  }
+</style>
