@@ -14,23 +14,28 @@ const base = import.meta.env.BASE_URL;
   const skip = document.querySelector('[data-opening-skip]');
   const video = document.querySelector('.opening-film');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const seen = sessionStorage.getItem('camp-ten-opening') === '1';
+  let seen = false;
+  try { seen = sessionStorage.getItem('camp-ten-opening') === '1'; } catch { /* storage may be blocked */ }
+  let closed = false;
   const close = () => {
-    if (!(overlay instanceof HTMLElement)) return;
+    if (!(overlay instanceof HTMLElement) || closed) return;
+    closed = true;
     overlay.classList.add('is-leaving');
-    sessionStorage.setItem('camp-ten-opening', '1');
+    overlay.setAttribute('aria-hidden', 'true');
+    try { sessionStorage.setItem('camp-ten-opening', '1'); } catch { /* nonessential preference */ }
     window.setTimeout(() => overlay.remove(), 760);
   };
   if (overlay instanceof HTMLElement) {
     if (seen || reduced) overlay.remove();
     else {
-      overlay.setAttribute('aria-hidden', 'false');
       if (video instanceof HTMLVideoElement) {
         video.addEventListener('ended', close, { once: true });
         video.addEventListener('error', close, { once: true });
       }
+      skip?.addEventListener('click', close);
       window.setTimeout(close, 11000);
+      overlay.setAttribute('aria-hidden', 'false');
+      overlay.setAttribute('data-active', '');
     }
   }
-  skip?.addEventListener('click', close);
 </script>
