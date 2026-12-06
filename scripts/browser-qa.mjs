@@ -74,12 +74,28 @@ const isIgnorableConsoleError = (message) =>
   await deniedPage.goto(base,{waitUntil:'load'});
   const overlay = deniedPage.locator('[data-opening]');
   const skip = deniedPage.locator('[data-opening][data-active]:not(.is-leaving) [data-opening-skip]');
-  if (await skip.isVisible()) await skip.click({timeout:3000}).catch(()=>{});
+  let keyboardOk = true;
+  if (await skip.isVisible()) {
+    await deniedPage.keyboard.press('Tab');
+    keyboardOk = await skip.evaluate(el => document.activeElement === el).catch(()=>false);
+    await deniedPage.keyboard.press('Escape');
+  }
   const dismissed = await overlay.waitFor({state:'hidden',timeout:13000}).then(()=>true,()=>false);
-  const deniedOk = dismissed && errors.length === 0;
-  console.log(JSON.stringify({check:'storage-denied',dismissed,errors,ok:deniedOk}));
+  const restored = await deniedPage.locator('main').evaluate(el => !el.inert);
+  const deniedOk = dismissed && restored && keyboardOk && errors.length === 0;
+  console.log(JSON.stringify({check:'storage-denied',dismissed,restored,keyboardOk,errors,ok:deniedOk}));
   if (!deniedOk) failed = true;
   await denied.close();
+
+  const reduced = await browser.newContext({ viewport:{width:390,height:844}, reducedMotion:'reduce' });
+  const reducedPage = await reduced.newPage();
+  await reducedPage.goto(base,{waitUntil:'load'});
+  const reducedHidden = await reducedPage.locator('[data-opening]').isHidden();
+  const reducedOpacity = await reducedPage.locator('h1').evaluate(h => getComputedStyle(h.closest('[data-reveal]') || h).opacity);
+  const reducedOk = reducedHidden && reducedOpacity === '1';
+  console.log(JSON.stringify({check:'reduced-motion',reducedHidden,reducedOpacity,ok:reducedOk}));
+  if (!reducedOk) failed = true;
+  await reduced.close();
   await browser.close();
 }
 
