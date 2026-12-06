@@ -51,6 +51,38 @@ const isIgnorableConsoleError = (message) =>
   await browser.close();
 }
 
+// Regression: static content must remain readable without scripting; denied storage must not trap the opening.
+{
+  const browser = await chromium.launch({ headless:true });
+  const noJs = await browser.newContext({ javaScriptEnabled:false, viewport:{width:390,height:844}, reducedMotion:'no-preference' });
+  const page = await noJs.newPage();
+  const res = await page.goto(base, { waitUntil:'load' });
+  const heroOpacity = await page.locator('h1').evaluate(h => getComputedStyle(h.closest('[data-reveal]') || h).opacity);
+  const openingHidden = await page.locator('[data-opening]').isHidden();
+  const noJsOk = !!res?.ok() && heroOpacity === '1' && openingHidden;
+  console.log(JSON.stringify({check:'no-javascript',heroOpacity,openingHidden,ok:noJsOk}));
+  if (!noJsOk) failed = true;
+  await noJs.close();
+
+  const denied = await browser.newContext({ viewport:{width:390,height:844}, reducedMotion:'no-preference' });
+  const deniedPage = await denied.newPage();
+  const errors = [];
+  deniedPage.on('pageerror', err => errors.push(String(err)));
+  await deniedPage.addInitScript(() => Object.defineProperty(window,'sessionStorage',{
+    configurable:true, get(){ throw new DOMException('Storage denied','SecurityError'); }
+  }));
+  await deniedPage.goto(base,{waitUntil:'load'});
+  const overlay = deniedPage.locator('[data-opening]');
+  const skip = deniedPage.locator('[data-opening][data-active]:not(.is-leaving) [data-opening-skip]');
+  if (await skip.isVisible()) await skip.click({timeout:3000}).catch(()=>{});
+  const dismissed = await overlay.waitFor({state:'hidden',timeout:13000}).then(()=>true,()=>false);
+  const deniedOk = dismissed && errors.length === 0;
+  console.log(JSON.stringify({check:'storage-denied',dismissed,errors,ok:deniedOk}));
+  if (!deniedOk) failed = true;
+  await denied.close();
+  await browser.close();
+}
+
 for (const [engineName, launcher] of engines) {
   const browser = await launcher.launch({ headless:true });
   for (const [label,width,height] of viewports) {
