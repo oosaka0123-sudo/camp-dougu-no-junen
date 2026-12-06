@@ -41,6 +41,7 @@ const base = import.meta.env.BASE_URL;
   };
   const onKey = (event: KeyboardEvent) => {
     if (event.key === 'Escape') { event.preventDefault(); close(); }
+    // Skip is the dialog's only focusable control; keep Tab/Shift+Tab inside.
     if (event.key === 'Tab' && skip instanceof HTMLButtonElement) { event.preventDefault(); skip.focus(); }
   };
   if (overlay instanceof HTMLElement) {
@@ -49,6 +50,7 @@ const base = import.meta.env.BASE_URL;
       if (video instanceof HTMLVideoElement) {
         video.addEventListener('ended', close, { once: true });
         video.addEventListener('error', close, { once: true });
+        video.querySelectorAll('source').forEach(source => source.addEventListener('error', close, { once: true }));
       }
       skip?.addEventListener('click', close);
       document.addEventListener('keydown', onKey);
