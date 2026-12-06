@@ -51,6 +51,66 @@ const isIgnorableConsoleError = (message) =>
   await browser.close();
 }
 
+// Regression: static content must remain readable without scripting; denied storage must not trap the opening.
+{
+  const browser = await chromium.launch({ headless:true });
+  const noJs = await browser.newContext({ javaScriptEnabled:false, viewport:{width:390,height:844}, reducedMotion:'no-preference' });
+  const page = await noJs.newPage();
+  const res = await page.goto(base, { waitUntil:'load' });
+  const heroOpacity = await page.locator('h1').evaluate(h => getComputedStyle(h.closest('[data-reveal]') || h).opacity);
+  const openingHidden = await page.locator('[data-opening]').isHidden();
+  const noJsOk = !!res?.ok() && heroOpacity === '1' && openingHidden;
+  console.log(JSON.stringify({check:'no-javascript',heroOpacity,openingHidden,ok:noJsOk}));
+  if (!noJsOk) failed = true;
+  await noJs.close();
+
+  const denied = await browser.newContext({ viewport:{width:390,height:844}, reducedMotion:'no-preference' });
+  const deniedPage = await denied.newPage();
+  const errors = [];
+  deniedPage.on('pageerror', err => errors.push(String(err)));
+  await deniedPage.addInitScript(() => {
+    Object.defineProperty(window,'sessionStorage',{
+      configurable:true, get(){ throw new DOMException('Storage denied','SecurityError'); }
+    });
+    // Isolate keyboard dismissal from media decoding/end events in headless CI.
+    for (const type of ['error','ended']) document.addEventListener(type, event => {
+      if (event.target instanceof HTMLMediaElement || event.target instanceof HTMLSourceElement) event.stopImmediatePropagation();
+    }, true);
+  });
+  await deniedPage.goto(base,{waitUntil:'domcontentloaded'});
+  const overlay = deniedPage.locator('[data-opening]');
+  const skip = deniedPage.locator('[data-opening][data-active]:not(.is-leaving) [data-opening-skip]');
+  await skip.waitFor({state:'visible',timeout:5000});
+  await deniedPage.keyboard.press('Tab');
+  const keyboardOk = await skip.evaluate(el => document.activeElement === el);
+  await deniedPage.keyboard.press('Escape');
+  const dismissed = await overlay.waitFor({state:'hidden',timeout:2000}).then(()=>true,()=>false);
+  const restored = await deniedPage.locator('main').evaluate(el => !el.inert && document.activeElement === el);
+  const deniedOk = dismissed && restored && keyboardOk && errors.length === 0;
+  console.log(JSON.stringify({check:'storage-denied',dismissed,restored,keyboardOk,errors,ok:deniedOk}));
+  if (!deniedOk) failed = true;
+  await denied.close();
+
+  const reduced = await browser.newContext({ viewport:{width:390,height:844}, reducedMotion:'reduce' });
+  const reducedPage = await reduced.newPage();
+  await reducedPage.goto(base,{waitUntil:'load'});
+  const reducedHidden = await reducedPage.locator('[data-opening]').isHidden();
+  const reducedOpacity = await reducedPage.locator('h1').evaluate(h => getComputedStyle(h.closest('[data-reveal]') || h).opacity);
+  const reducedOk = reducedHidden && reducedOpacity === '1';
+  console.log(JSON.stringify({check:'reduced-motion',reducedHidden,reducedOpacity,ok:reducedOk}));
+  if (!reducedOk) failed = true;
+  await reduced.close();
+  const seen = await browser.newContext({viewport:{width:390,height:844}});
+  const seenPage = await seen.newPage();
+  await seenPage.addInitScript(() => sessionStorage.setItem('camp-ten-opening','1'));
+  await seenPage.goto(base,{waitUntil:'load'});
+  const seenOk = await seenPage.locator('[data-opening]').isHidden() && await seenPage.locator('main').evaluate(el => !el.inert);
+  console.log(JSON.stringify({check:'opening-already-seen',ok:seenOk}));
+  if (!seenOk) failed = true;
+  await seen.close();
+  await browser.close();
+}
+
 for (const [engineName, launcher] of engines) {
   const browser = await launcher.launch({ headless:true });
   for (const [label,width,height] of viewports) {

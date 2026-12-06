@@ -1,7 +1,7 @@
 ---
 const base = import.meta.env.BASE_URL;
 ---
-<div class="opening" data-opening aria-hidden="true">
+<div class="opening" data-opening aria-hidden="true" role="dialog" aria-modal="true" aria-label="オープニング映像">
   <video class="opening-film" autoplay muted playsinline preload="metadata" poster={`${base}visuals/home-patina.svg`}>
     <source src={`${base}media/opening.mp4`} type="video/mp4" />
   </video>
@@ -14,23 +14,51 @@ const base = import.meta.env.BASE_URL;
   const skip = document.querySelector('[data-opening-skip]');
   const video = document.querySelector('.opening-film');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const seen = sessionStorage.getItem('camp-ten-opening') === '1';
+  let seen = false;
+  try { seen = sessionStorage.getItem('camp-ten-opening') === '1'; } catch { /* storage may be blocked */ }
+  let closed = false;
+  let timer: number | undefined;
+  const background = [...document.querySelectorAll<HTMLElement>('header.site-header, main, footer')].filter(el => !el.inert);
   const close = () => {
-    if (!(overlay instanceof HTMLElement)) return;
+    if (!(overlay instanceof HTMLElement) || closed) return;
+    closed = true;
+    window.clearTimeout(timer);
+    document.removeEventListener('keydown', onKey);
+    background.forEach(el => { el.inert = false; });
+    if (overlay.contains(document.activeElement)) {
+      const main = document.querySelector('main');
+      if (main instanceof HTMLElement) {
+        if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+        main.focus({preventScroll:true});
+      }
+    }
+    overlay.inert = true;
     overlay.classList.add('is-leaving');
-    sessionStorage.setItem('camp-ten-opening', '1');
+    overlay.setAttribute('aria-hidden', 'true');
+    if (video instanceof HTMLVideoElement) video.pause();
+    try { sessionStorage.setItem('camp-ten-opening', '1'); } catch { /* nonessential preference */ }
     window.setTimeout(() => overlay.remove(), 760);
+  };
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') { event.preventDefault(); close(); }
+    // Skip is the dialog's only focusable control; keep Tab/Shift+Tab inside.
+    if (event.key === 'Tab' && skip instanceof HTMLButtonElement) { event.preventDefault(); skip.focus(); }
   };
   if (overlay instanceof HTMLElement) {
     if (seen || reduced) overlay.remove();
     else {
-      overlay.setAttribute('aria-hidden', 'false');
       if (video instanceof HTMLVideoElement) {
         video.addEventListener('ended', close, { once: true });
         video.addEventListener('error', close, { once: true });
+        video.querySelectorAll('source').forEach(source => source.addEventListener('error', close, { once: true }));
       }
-      window.setTimeout(close, 11000);
+      skip?.addEventListener('click', close);
+      document.addEventListener('keydown', onKey);
+      timer = window.setTimeout(close, 11000);
+      overlay.setAttribute('aria-hidden', 'false');
+      overlay.setAttribute('data-active', '');
+      background.forEach(el => { el.inert = true; });
+      if (skip instanceof HTMLButtonElement) skip.focus({preventScroll:true});
     }
   }
-  skip?.addEventListener('click', close);
 </script>
